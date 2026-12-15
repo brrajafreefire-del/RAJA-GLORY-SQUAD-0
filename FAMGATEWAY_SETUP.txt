@@ -1,0 +1,47 @@
+RAJA GLORY — FamGateway v2.0 Setup
+=================================
+
+1) FamGateway account setup
+- Open https://famgateway.in/integrations.php
+- Connect the Gmail account linked to your FamPay account and enter the FamPay UPI ID there.
+- Enable IMAP in Gmail settings before connecting, as required by FamGateway.
+- Open https://famgateway.in/api-keys.php and copy your active secret API key.
+
+2) RAJA GLORY admin setup
+- Open /admin-panel and find “FamGateway v2.0 Settings”.
+- Paste the secret API key. The key is stored server-side; the admin page only receives a yes/no indicator.
+- Set prices for 1, 4, 8, 16 and 32, 64 credits.
+- Enable live FamGateway checkout and save.
+- The Base URL is fixed to https://famgateway.in in the backend; no custom URL is needed.
+
+3) Optional webhook
+- In FamGateway → Webhooks, add:
+  https://YOUR-RAJA-GLORY-DOMAIN/api/famgateway-webhook
+- Replace YOUR-RAJA-GLORY-DOMAIN with the deployed HTTPS domain.
+- The site also performs authenticated server-to-server verify-order checks while the checkout page polls. Webhook is an additional instant notification path.
+
+4) Payment rules
+- User can only buy the server-defined package amounts. The browser cannot choose the payment amount or credit quantity independently.
+- Credits are issued only after authenticated FamGateway verify-order returns success, matching amount and a unique UTR.
+- Payment order ownership is tied to the logged-in username. Repeated status checks/webhooks do not add the same order twice.
+- FamGateway API key is never sent to frontend JavaScript.
+
+5) Deploy
+- Keep app.py and main.py together with the existing project files.
+- The Railway start command should continue using the same entry point you used before this update.
+- Keep the existing project data files and persistent storage (users.json, payment_settings.json, payment_orders.json).
+
+
+RAJA GLORY ADMIN SETTINGS (UPDATED)
+----------------------------------
+Admin Panel > Payments now has:
+- FamGateway Base URL: https://famgateway.in (also accepts https://famgateway.in/api)
+- Merchant Gmail: informational account label; connect the same Gmail in FamGateway > Integrations
+- FamGateway API Key: secret key, stored server-side only
+- Package prices and Enable Live Checkout
+
+IMPORTANT: Merchant Gmail and FamPay UPI/Gmail IMAP credentials are connected inside the FamGateway dashboard Integrations page. Saving the Gmail text in RAJA GLORY does not authenticate Gmail by itself. Enable IMAP and connect the FamPay Gmail in FamGateway.
+
+Payment verification uses FamGateway checkout-status.php and authoritative verify-order.php. Credits are only granted when the verified order ID, amount, and unique UTR match. Webhook endpoint: /api/famgateway-webhook.
+
+Payment History is separated: user endpoint shows only their own orders; admin endpoint shows all users' orders.
